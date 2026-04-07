@@ -54,38 +54,6 @@ function SecretField({
     }
   }
 
-  // If user is typing a new value, show the input
-  if (value) {
-    return (
-      <div>
-        <label className="flex items-center gap-2 text-sm font-medium text-text-secondary mb-1.5">
-          {icon}
-          {label}
-          {isConfigured && (
-            <span className="text-xs text-green bg-green/10 px-2 py-0.5 rounded-full">
-              Configured
-            </span>
-          )}
-        </label>
-        <input
-          type="password"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-lg bg-bg-primary border border-border text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-purple/50 focus:border-purple transition-all"
-          placeholder={placeholder}
-        />
-        <button
-          type="button"
-          onClick={() => onChange("")}
-          className="mt-1 text-xs text-text-muted hover:text-text-secondary transition-colors"
-        >
-          Cancel change
-        </button>
-        {children}
-      </div>
-    );
-  }
-
   return (
     <div>
       <label className="flex items-center gap-2 text-sm font-medium text-text-secondary mb-1.5">
@@ -97,11 +65,15 @@ function SecretField({
           </span>
         )}
       </label>
-      {isConfigured ? (
-        <div className="flex items-center gap-2">
-          <div className="flex-1 px-4 py-2.5 rounded-lg bg-bg-primary border border-border text-text-secondary font-mono text-sm">
-            {revealed && revealedValue ? revealedValue : maskedValue || "••••••••"}
-          </div>
+      <div className="flex items-center gap-2">
+        <input
+          type={revealed ? "text" : "password"}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="flex-1 px-4 py-2.5 rounded-lg bg-bg-primary border border-border text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-purple/50 focus:border-purple transition-all"
+          placeholder={isConfigured ? (maskedValue || "••••••••") : placeholder}
+        />
+        {isConfigured && (
           <button
             type="button"
             onClick={handleReveal}
@@ -117,23 +89,8 @@ function SecretField({
               <Eye className="w-4 h-4" />
             )}
           </button>
-          <button
-            type="button"
-            onClick={() => onChange(" ")}
-            className="text-xs text-cyan hover:text-cyan-hover transition-colors whitespace-nowrap"
-          >
-            Change
-          </button>
-        </div>
-      ) : (
-        <input
-          type="password"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-lg bg-bg-primary border border-border text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-purple/50 focus:border-purple transition-all"
-          placeholder={placeholder}
-        />
-      )}
+        )}
+      </div>
       {children}
     </div>
   );
@@ -321,7 +278,7 @@ export function SettingsDialog({ onClose }: SettingsDialogProps) {
           <div>
             <label className="flex items-center gap-2 text-sm font-medium text-text-secondary mb-1.5">
               <GitBranch className="w-4 h-4" />
-              HTTPS Proxy URL
+              Anthropic Proxy URL
               <span className="text-xs text-text-muted">(optional)</span>
             </label>
             <input
@@ -332,7 +289,7 @@ export function SettingsDialog({ onClose }: SettingsDialogProps) {
               placeholder="https://proxy.example.com/anthropic"
             />
             <p className="mt-1 text-xs text-text-muted">
-              If set, Claude Code in the sandbox will route API calls through this proxy
+              If set, used as ANTHROPIC_BASE_URL for Claude Code in the sandbox
             </p>
           </div>
 
