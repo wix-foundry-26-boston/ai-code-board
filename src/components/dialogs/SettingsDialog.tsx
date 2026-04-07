@@ -35,6 +35,10 @@ function SecretField({
   async function handleReveal() {
     if (revealed) {
       setRevealed(false);
+      // Clear the input if user didn't change it (still shows old value)
+      if (revealedValue && value === revealedValue) {
+        onChange("");
+      }
       return;
     }
     setRevealing(true);
@@ -48,6 +52,7 @@ function SecretField({
         const data = await res.json();
         setRevealedValue(data.value);
         setRevealed(true);
+        onChange(data.value);
       }
     } finally {
       setRevealing(false);
