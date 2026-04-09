@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { generateText } from "ai";
-import { gateway } from "ai";
+import { generateText, gateway } from "ai";
 
 export async function GET() {
   const supabase = await createClient();

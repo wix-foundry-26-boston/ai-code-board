@@ -1,5 +1,7 @@
 import { Sandbox } from "@vercel/sandbox";
 
+const MAX_OUTPUT_EXCERPT_LENGTH = 2000;
+
 export interface CheckResult {
   status: "running" | "success" | "failed";
   output?: Record<string, unknown>;
@@ -59,10 +61,10 @@ export async function checkExecution(
       details.push(`Exit code: ${exitCode}`);
     }
     if (stderr) {
-      details.push(`stderr: ${stderr.slice(0, 2000)}`);
+      details.push(`stderr: ${stderr.slice(0, MAX_OUTPUT_EXCERPT_LENGTH)}`);
     }
     if (stdout && exitCode !== 0) {
-      details.push(`stdout: ${stdout.slice(0, 2000)}`);
+      details.push(`stdout: ${stdout.slice(0, MAX_OUTPUT_EXCERPT_LENGTH)}`);
     }
     if (!stderr && !stdout) {
       details.push("No output captured (sandbox likely timed out before command produced output)");
