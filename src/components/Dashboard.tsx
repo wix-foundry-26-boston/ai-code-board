@@ -1,6 +1,5 @@
 "use client";
 
-/* eslint-disable react-hooks/set-state-in-effect -- Data fetching on mount requires setState in effects */
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Navbar } from "./Navbar";
 import { TaskBoard } from "./TaskBoard";

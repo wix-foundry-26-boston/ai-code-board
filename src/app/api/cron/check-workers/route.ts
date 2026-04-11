@@ -1,7 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkExecution } from "@/lib/sandbox/result-checker";
-import type { Task } from "@/lib/types";
+import type { Task, ActivityLogEntry } from "@/lib/types";
+
+function appendLog(
+  existing: ActivityLogEntry[] | null | undefined,
+  event: string,
+  detail?: string
+): ActivityLogEntry[] {
+  const log = Array.isArray(existing) ? existing : [];
+  return [...log, { timestamp: new Date().toISOString(), event, detail }];
+}
 
 export const maxDuration = 300;
 
@@ -47,6 +56,7 @@ export async function GET(request: NextRequest) {
             agent_output: result.output ?? null,
             sandbox_id: null,
             cmd_id: null,
+            activity_log: appendLog(task.activity_log, "completed", "Agent finished successfully"),
           })
           .eq("id", task.id);
         results.push({ taskId: task.id, status: "completed" });
@@ -63,6 +73,7 @@ export async function GET(request: NextRequest) {
             error_message: `Attempt ${task.retry_count + 1} failed: ${result.error}`,
             sandbox_id: null,
             cmd_id: null,
+            activity_log: appendLog(task.activity_log, "attempt_failed", `Attempt ${task.retry_count + 1}: ${result.error}`),
           })
           .eq("id", task.id);
         results.push({ taskId: task.id, status: "retry_queued", error: result.error });
@@ -74,6 +85,7 @@ export async function GET(request: NextRequest) {
             error_message: `All ${task.max_retries} attempts failed. Last error: ${result.error}`,
             sandbox_id: null,
             cmd_id: null,
+            activity_log: appendLog(task.activity_log, "all_attempts_failed", result.error),
           })
           .eq("id", task.id);
         results.push({ taskId: task.id, status: "failed", error: result.error });

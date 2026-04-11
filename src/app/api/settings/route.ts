@@ -113,13 +113,17 @@ export async function PUT(request: Request) {
     .eq("id", user.id)
     .single();
 
+  if (!profile) {
+    return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+  }
+
   return NextResponse.json({
-    id: profile!.id,
-    has_anthropic_api_key: !!profile!.anthropic_api_key,
-    has_github_api_key: !!profile!.github_api_key,
-    anthropic_api_key_masked: maskKey(profile!.anthropic_api_key),
-    github_api_key_masked: maskKey(profile!.github_api_key),
-    github_repo_url: profile!.github_repo_url,
-    proxy_url: profile!.proxy_url,
+    id: profile.id,
+    has_anthropic_api_key: !!profile.anthropic_api_key,
+    has_github_api_key: !!profile.github_api_key,
+    anthropic_api_key_masked: maskKey(profile.anthropic_api_key),
+    github_api_key_masked: maskKey(profile.github_api_key),
+    github_repo_url: profile.github_repo_url,
+    proxy_url: profile.proxy_url,
   });
 }
