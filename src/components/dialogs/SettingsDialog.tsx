@@ -114,6 +114,7 @@ export function SettingsDialog({ onClose }: SettingsDialogProps) {
   const [hasGithubKey, setHasGithubKey] = useState(false);
   const [anthropicMasked, setAnthropicMasked] = useState<string | null>(null);
   const [githubMasked, setGithubMasked] = useState<string | null>(null);
+  const [showAnthropicInstructions, setShowAnthropicInstructions] = useState(false);
   const [showGithubInstructions, setShowGithubInstructions] = useState(false);
 
   useEffect(() => {
@@ -222,7 +223,39 @@ export function SettingsDialog({ onClose }: SettingsDialogProps) {
             isConfigured={hasAnthropicKey}
             placeholder="sk-ant-..."
             fieldName="anthropic_api_key"
-          />
+          >
+            <button
+              type="button"
+              onClick={() => setShowAnthropicInstructions(!showAnthropicInstructions)}
+              className="mt-1.5 text-xs text-cyan hover:text-cyan-hover transition-colors flex items-center gap-1"
+            >
+              <ExternalLink className="w-3 h-3" />
+              {showAnthropicInstructions ? "Hide" : "How to get a key"}
+            </button>
+            {showAnthropicInstructions && (
+              <div className="mt-2 p-3 rounded-lg bg-bg-primary border border-border text-xs text-text-secondary space-y-1.5">
+                <p className="font-medium text-text-primary">
+                  Create an Anthropic API Key:
+                </p>
+                <ol className="list-decimal list-inside space-y-1 ml-1">
+                  <li>
+                    Go to{" "}
+                    <a
+                      href="https://platform.claude.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-cyan hover:text-cyan-hover underline"
+                    >
+                      platform.claude.com
+                    </a>
+                  </li>
+                  <li>Log in to your account</li>
+                  <li>Click &ldquo;Get API Key&rdquo;</li>
+                  <li>Click &ldquo;Create Key&rdquo; and copy it</li>
+                </ol>
+              </div>
+            )}
+          </SecretField>
 
           <SecretField
             label="GitHub Personal Access Token"

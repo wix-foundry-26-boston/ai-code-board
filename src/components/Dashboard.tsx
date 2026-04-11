@@ -78,14 +78,13 @@ export function Dashboard({ initialTasks }: DashboardProps) {
   useEffect(() => {
     let active = true;
 
-    refreshAll().then(() => {
-      if (!active) return;
-      // Start polling after initial load
-    });
-
-    const interval = setInterval(() => {
+    const poll = () => {
       if (active) refreshTasksAndWorkers();
-    }, REFRESH_INTERVAL);
+    };
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial data fetch on mount
+    refreshAll();
+    const interval = setInterval(poll, REFRESH_INTERVAL);
 
     return () => {
       active = false;
