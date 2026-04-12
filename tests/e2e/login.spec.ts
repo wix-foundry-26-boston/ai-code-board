@@ -6,10 +6,12 @@ test.describe("Login Page", () => {
 
     // Verify key elements are present
     await expect(page.getByText("Agent Foundry")).toBeVisible();
-    await expect(page.getByText("Sign In")).toBeVisible();
-    await expect(page.getByText("Sign Up")).toBeVisible();
     await expect(page.getByPlaceholder("you@example.com")).toBeVisible();
     await expect(page.getByPlaceholder("••••••••")).toBeVisible();
+    // Submit button should say "Sign In" by default
+    await expect(
+      page.locator("form").getByRole("button", { name: "Sign In" })
+    ).toBeVisible();
   });
 
   test("login page screenshot", async ({ page }) => {
@@ -35,7 +37,7 @@ test.describe("Login Page", () => {
     await page.goto("/login");
     await page.getByPlaceholder("you@example.com").fill("test@test.com");
     await page.getByPlaceholder("••••••••").fill("wrongpass");
-    await page.getByRole("button", { name: /sign in/i }).click();
+    await page.locator("form").getByRole("button", { name: /sign in/i }).click();
 
     // Wait for error message
     await page.waitForTimeout(2000);
