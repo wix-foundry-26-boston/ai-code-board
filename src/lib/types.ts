@@ -67,3 +67,79 @@ export interface WorkerStatus {
   max: number;
 }
 
+// ── API Request Types ──
+
+export interface CreateTaskRequest {
+  description: string;
+}
+
+export interface UpdateTaskRequest {
+  title?: string;
+  description?: string;
+}
+
+export interface RetryTaskRequest {
+  description: string;
+}
+
+export interface UpdateSettingsRequest {
+  anthropic_api_key?: string | null;
+  github_api_key?: string | null;
+  github_repo_url?: string | null;
+  proxy_url?: string | null;
+}
+
+export interface RevealKeyRequest {
+  field: "anthropic_api_key" | "github_api_key";
+}
+
+// ── API Response Types ──
+
+export interface ApiError {
+  error: string;
+}
+
+export interface MissingSettingsError extends ApiError {
+  error: "missing_settings";
+  missing: string[];
+  message: string;
+}
+
+export interface DeleteTaskResponse {
+  success: boolean;
+  killed_sandbox: boolean;
+}
+
+export interface SettingsResponse {
+  id: string;
+  has_anthropic_api_key: boolean;
+  has_github_api_key: boolean;
+  anthropic_api_key_masked: string | null;
+  github_api_key_masked: string | null;
+  github_repo_url: string | null;
+  proxy_url: string | null;
+}
+
+export interface RevealKeyResponse {
+  value: string;
+}
+
+export interface CronCheckResult {
+  taskId: string;
+  status: string;
+  error?: string;
+}
+
+export interface CronProcessTasksResponse {
+  checked: number;
+  checkResults: CronCheckResult[];
+  started: number;
+  startResults: CronCheckResult[];
+}
+
+export interface CronCheckWorkersResponse {
+  checked: number;
+  results: CronCheckResult[];
+  message?: string;
+}
+

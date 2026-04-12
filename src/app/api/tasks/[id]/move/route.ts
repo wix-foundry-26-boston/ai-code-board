@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import type { Task, MissingSettingsError, ApiError } from "@/lib/types";
 
 export async function POST(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
-) {
+): Promise<NextResponse<Task | MissingSettingsError | ApiError>> {
   const { id } = await params;
   const supabase = await createClient();
   const {

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkExecution } from "@/lib/sandbox/result-checker";
-import type { Task, ActivityLogEntry } from "@/lib/types";
+import type { Task, ActivityLogEntry, CronCheckResult, CronCheckWorkersResponse, ApiError } from "@/lib/types";
 
 function appendLog(
   existing: ActivityLogEntry[] | null | undefined,
@@ -14,7 +14,7 @@ function appendLog(
 
 export const maxDuration = 300;
 
-export async function GET(request: NextRequest) {
+export async function GET(request: NextRequest): Promise<NextResponse<CronCheckWorkersResponse | ApiError>> {
   // Verify cron secret
   const authHeader = request.headers.get("authorization");
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
@@ -34,10 +34,10 @@ export async function GET(request: NextRequest) {
   );
 
   if (error || !workingTasks?.length) {
-    return NextResponse.json({ message: "No active workers", checked: 0 });
+    return NextResponse.json({ message: "No active workers", checked: 0, results: [] });
   }
 
-  const results: Array<{ taskId: string; status: string; error?: string }> = [];
+  const results: CronCheckResult[] = [];
 
   for (const task of workingTasks) {
     try {

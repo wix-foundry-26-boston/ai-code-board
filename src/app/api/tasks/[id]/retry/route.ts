@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import type { Task, RetryTaskRequest, ApiError } from "@/lib/types";
 
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
-) {
+): Promise<NextResponse<Task | ApiError>> {
   const { id } = await params;
   const supabase = await createClient();
   const {
@@ -32,7 +33,7 @@ export async function POST(
     );
   }
 
-  const body = await request.json();
+  const body = (await request.json()) as RetryTaskRequest;
   const description = body.description?.trim();
 
   if (!description) {
