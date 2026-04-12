@@ -1,6 +1,7 @@
 import { Sandbox } from "@vercel/sandbox";
 import type { Task, Profile } from "@/lib/types";
 import { decrypt } from "@/lib/crypto";
+import { enhancePRD } from "@/lib/prd-enhancer";
 
 function convertToHttpsUrl(gitUrl: string, token: string): string {
   // Convert git@github.com:ORG/REPO.git to https://TOKEN@github.com/ORG/REPO.git
@@ -68,12 +69,23 @@ export async function startExecution(
       throw new Error(`Failed to clone repository: ${stderr}`);
     }
 
+    // Enhance the PRD before sending to the agent
+    const enhancedDescription = await enhancePRD({
+      description: task.description,
+      anthropicApiKey: anthropicKey,
+      baseUrl: profile.proxy_url ?? undefined,
+      retryContext:
+        task.retry_count > 0
+          ? { attempt: task.retry_count + 1, previousError: task.error_message }
+          : undefined,
+    });
+
     // Build the prompt that instructs Claude to make changes and push
     const branchName = `agent/task-${task.id.slice(0, 8)}`;
     const fullPrompt = `You are working in a git repository. Complete the following task, then commit and push your changes.
 
 TASK:
-${task.description}
+${enhancedDescription}
 
 After completing ALL changes:
 1. Create a new branch named "${branchName}"
