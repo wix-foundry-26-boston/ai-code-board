@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { generateText, gateway } from "ai";
+import type { Task, CreateTaskRequest, ApiError } from "@/lib/types";
 
-export async function GET() {
+export async function GET(): Promise<NextResponse<Task[] | ApiError>> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -21,10 +22,10 @@ export async function GET() {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json(tasks);
+  return NextResponse.json(tasks as Task[]);
 }
 
-export async function POST(request: Request) {
+export async function POST(request: Request): Promise<NextResponse<Task | ApiError>> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -34,7 +35,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = await request.json();
+  const body = (await request.json()) as CreateTaskRequest;
   const { description } = body;
 
   if (!description?.trim()) {

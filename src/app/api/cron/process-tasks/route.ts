@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { startExecution } from "@/lib/sandbox/agent-runner";
 import { checkExecution } from "@/lib/sandbox/result-checker";
-import type { Task, ActivityLogEntry } from "@/lib/types";
+import type { Task, ActivityLogEntry, CronCheckResult, CronProcessTasksResponse, ApiError } from "@/lib/types";
 
 export const maxDuration = 300;
 
@@ -15,7 +15,7 @@ function appendLog(
   return [...log, { timestamp: new Date().toISOString(), event, detail }];
 }
 
-export async function GET(request: NextRequest) {
+export async function GET(request: NextRequest): Promise<NextResponse<CronProcessTasksResponse | ApiError>> {
   const authHeader = request.headers.get("authorization");
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
   const maxWorkers = parseInt(process.env.MAX_WORKERS || "5", 10);
 
   // === PHASE 1: Check running workers for completion ===
-  const checkResults: Array<{ taskId: string; status: string; error?: string }> = [];
+  const checkResults: CronCheckResult[] = [];
 
   const { data: workingData } = await supabase
     .from("tasks")
@@ -96,7 +96,7 @@ export async function GET(request: NextRequest) {
   }
 
   // === PHASE 2: Start new tasks from backlog ===
-  const startResults: Array<{ taskId: string; status: string; error?: string }> = [];
+  const startResults: CronCheckResult[] = [];
 
   const { count: activeCount } = await supabase
     .from("tasks")

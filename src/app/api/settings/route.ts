@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { encrypt, decrypt } from "@/lib/crypto";
+import type { UpdateSettingsRequest, SettingsResponse, ApiError } from "@/lib/types";
 
 function maskKey(encrypted: string | null): string | null {
   if (!encrypted) return null;
@@ -13,7 +14,7 @@ function maskKey(encrypted: string | null): string | null {
   }
 }
 
-export async function GET() {
+export async function GET(): Promise<NextResponse<SettingsResponse | ApiError>> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -45,7 +46,7 @@ export async function GET() {
   });
 }
 
-export async function PUT(request: Request) {
+export async function PUT(request: Request): Promise<NextResponse<SettingsResponse | ApiError>> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -55,7 +56,7 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = await request.json();
+  const body = (await request.json()) as UpdateSettingsRequest;
   const updates: Record<string, string | null> = {};
 
   if (body.anthropic_api_key !== undefined) {
